@@ -5,20 +5,20 @@ n_searchlight_voxels = 50;
 lambda = 1;
 npermutations = 10000;%10000;
 measure = 'correlation';
-base_dir = '/media/proactionworkstation2/DATA/LUCA';
-norm = 1; %Whether to zscore samples or not
+base_dir = 'base/directory';
+norm = 0; %Whether to zscore samples or not
 for s = 1:22
     
     for tp = 1:2 % tools & Places
 
         tp_s = {'Tool', 'Place'};
 
-            spm_file = sprintf('%s/Univariate/FAST/sub-%02d/1stAnalysis/SPM.mat',base_dir,s);
+            spm_file = sprintf('%s/Univariate/sub-%02d/SPM.mat',base_dir,s);
             
             % load data
-            tool_mask = sprintf('%s/Regression/ROIs/Sub_masks/sub-%02d/Tools_5mm_resampled.nii', base_dir, s); %Tool mask
-            place_mask = sprintf('%s/Regression/ROIs/Sub_masks/sub-%02d/Place_5mm_resampled.nii', base_dir, s); %Places mask
-            brain_mask =  sprintf('%s/fmriprep/sub-%02d/func/sub-%02d_task-01ep2dboldprftools_space-MNI152NLin2009cAsym_res-2_desc-brain_mask.nii.gz', base_dir,s,s);
+            tool_mask = sprintf('%s/Sub_masks/sub-%02d/Tools_5mm_resampled.nii', base_dir, s); %Tool mask
+            place_mask = sprintf('%s/Sub_masks/sub-%02d/Place_5mm_resampled.nii', base_dir, s); %Places mask
+            brain_mask =  sprintf('%s/preprocessing/sub-%02d/func/sub-%02d_task-01ep2dboldprftools_space-MNI152NLin2009cAsym_res-2_desc-brain_mask.nii.gz', base_dir,s,s);
             
             if tp == 1
                 target_mask = tool_mask;
@@ -157,17 +157,17 @@ for s = 1:22
         
         end
         
-            out_dir = sprintf('%s/Regression/Results/z-scored_10000-perm/%s/sub-%02d/',base_dir, tp_s{tp}, s);
+            out_dir = sprintf('%s/Results/%s/sub-%02d/',base_dir, tp_s{tp}, s);
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     
-    % one save with everything (the separate p-values_*.mat save is now redundant)
+    % one save with everything 
     save(sprintf('%s/results_%s_sub%d.mat', out_dir, tp_s{tp}, s), ...
          'searchlight_result','searchlight_run_correlations','p_values', 'perm_score_all')
     
     % template dataset with the right dimensions for writing maps
-    ds_b = cosmo_fmri_dataset(sprintf('%s/Univariate/FAST/sub-%02d/1stAnalysis/beta_0001.nii',base_dir,s),'mask',brain_mask);
+    ds_b = cosmo_fmri_dataset(sprintf('%s/Univariate/sub-%02d/beta_0001.nii',base_dir,s),'mask',brain_mask);
     ds_b = cosmo_remove_useless_data(ds_b);
     
     % -log10(p) map
